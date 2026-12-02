@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Secrets and local config
+.env
+
+# OS files
+.DS_Store
+
+# Internal notes: not for the public repository
+PENDENTES.md
+
+# Leftover temp file if update_videos.py is interrupted mid-write
+data/.channel-data-*.tmp

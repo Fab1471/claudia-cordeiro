@@ -1,0 +1,44 @@
+# Refreshes data/channel-data.json from the channel's public YouTube feed.
+# No API key needed: the feed is public. The built-in GITHUB_TOKEN is used for the commit.
+name: Atualiza vídeos
+
+on:
+  schedule:
+    - cron: "0 */6 * * *" # every 6 hours (UTC)
+  workflow_dispatch: # allows a manual run from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualiza-videos
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      # Exits with code 1 if the feed fails, so the run shows up as failed instead of silent
+      - name: Update channel data
+        run: python update_videos.py
+
+      - name: Commit only if the file changed
+        run: |
+          if git diff --quiet -- data/channel-data.json; then
+            echo "No changes in data/channel-data.json."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/channel-data.json
+          git commit -m "chore: update channel videos"
+          git push
